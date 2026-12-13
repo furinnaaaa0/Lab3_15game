@@ -165,3 +165,40 @@ class GameLogic:
             return False
 
         return self.move(row, col)
+
+    def undo_move(self):
+        """Отмена последнего хода."""
+
+        if not self.history:
+            return False
+
+        self.board = self.history.pop()
+        self.moves -= 1
+
+        return True
+
+    def restart_game(self):
+        """Возвращение к первоначальной комбинации."""
+
+        if not self.initial_board:
+            return
+
+        self.board = [
+            row[:] for row in self.initial_board
+        ]
+
+        self.history.clear()
+        self.moves = 0
+
+    def is_solved(self):
+        """Проверка завершения игры."""
+
+        expected = list(range(1, 16)) + [0]
+
+        current = [
+            value
+            for row in self.board
+            for value in row
+        ]
+
+        return current == expected
