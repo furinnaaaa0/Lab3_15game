@@ -62,3 +62,197 @@ class GameWindow:
 
         self.update_interface()
         self.start_timer()
+
+    def create_interface(self):
+        """Создание основных элементов окна."""
+
+        self.root.grid_columnconfigure(0, weight=1)
+        self.root.grid_rowconfigure(1, weight=1)
+
+        # Заголовок
+        header = tk.Frame(
+            self.root,
+            bg=self.BG
+        )
+
+        header.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(20, 10)
+        )
+
+        tk.Label(
+            header,
+            text="Игра в 15",
+            font=("Segoe UI", 25, "bold"),
+            bg=self.BG,
+            fg=self.TEXT
+        ).pack()
+
+        tk.Label(
+            header,
+            text="Расположите числа по порядку",
+            font=("Segoe UI", 10),
+            bg=self.BG,
+            fg=self.MUTED
+        ).pack(pady=(3, 0))
+
+        # Основная панель
+        self.content = tk.Frame(
+            self.root,
+            bg=self.PANEL
+        )
+
+        self.content.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=20,
+            pady=10
+        )
+
+        self.content.grid_columnconfigure(0, weight=1)
+        self.content.grid_rowconfigure(1, weight=1)
+
+        # Панель статистики
+        stats = tk.Frame(
+            self.content,
+            bg=self.PANEL
+        )
+
+        stats.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=15,
+            pady=15
+        )
+
+        for col in range(2):
+            stats.grid_columnconfigure(col, weight=1)
+
+        tk.Label(
+            stats,
+            text="ХОДЫ",
+            font=("Segoe UI", 9, "bold"),
+            bg=self.PANEL,
+            fg=self.MUTED
+        ).grid(row=0, column=0)
+
+        tk.Label(
+            stats,
+            text="ВРЕМЯ",
+            font=("Segoe UI", 9, "bold"),
+            bg=self.PANEL,
+            fg=self.MUTED
+        ).grid(row=0, column=1)
+
+        self.moves_label = tk.Label(
+            stats,
+            text="0",
+            font=("Segoe UI", 21, "bold"),
+            bg=self.PANEL,
+            fg=self.TEXT
+        )
+
+        self.moves_label.grid(
+            row=1,
+            column=0,
+            pady=5
+        )
+
+        self.time_label = tk.Label(
+            stats,
+            text="00:00",
+            font=("Segoe UI", 21, "bold"),
+            bg=self.PANEL,
+            fg=self.TEXT
+        )
+
+        self.time_label.grid(
+            row=1,
+            column=1,
+            pady=5
+        )
+        # Игровое поле
+        self.board = GameBoard(
+            self.content,
+            self.handle_tile_click
+        )
+
+        self.board.frame.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=15,
+            pady=10
+        )
+
+        # Нижняя панель
+        footer = tk.Frame(
+            self.content,
+            bg=self.PANEL
+        )
+
+        footer.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=15,
+            pady=15
+        )
+
+        for col in range(2):
+            footer.grid_columnconfigure(col, weight=1)
+
+        tk.Button(
+            footer,
+            text="Новая игра",
+            font=("Segoe UI", 10, "bold"),
+            bg=self.ACCENT,
+            fg="#FFFFFF",
+            activebackground="#3889D8",
+            relief="flat",
+            cursor="hand2",
+            command=self.new_game
+        ).grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=(0, 5),
+            ipady=9
+        )
+
+        tk.Button(
+            footer,
+            text="Отменить ход",
+            font=("Segoe UI", 10),
+            bg=self.TILE,
+            fg=self.TEXT,
+            activebackground="#405B7D",
+            relief="flat",
+            cursor="hand2",
+            command=self.undo_move
+        ).grid(
+            row=0,
+            column=1,
+            sticky="ew",
+            padx=(5, 0),
+            ipady=9
+        )
+
+        # Подсказка по управлению
+        tk.Label(
+            self.root,
+            text="Управление: Мышь: нажмите на соседнюю с пустой плитку  |  "
+                 "Клавиатура: стрелки ← ↑ → ↓",
+            font=("Segoe UI", 9),
+            bg=self.BG,
+            fg=self.MUTED
+        ).grid(
+            row=2,
+            column=0,
+            pady=(5, 15)
+        )
