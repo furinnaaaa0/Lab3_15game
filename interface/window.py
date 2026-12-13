@@ -420,3 +420,83 @@ class GameWindow:
 
         if self.timer_enabled.get():
             self.start_timer()
+
+    def show_victory(self):
+        """Уведомление о победе."""
+
+        minutes = self.elapsed // 60
+        seconds = self.elapsed % 60
+
+        result = (
+            "Поздравляем! Вы решили головоломку!\n\n"
+            f"Количество ходов: {self.game.moves}\n"
+            f"Затраченное время: {minutes:02d}:{seconds:02d}"
+        )
+
+        messagebox.showinfo(
+            "Победа!",
+            result,
+            parent=self.root
+        )
+
+    def change_window_size(self, geometry):
+        """Изменение размера окна."""
+
+        try:
+            self.root.attributes("-fullscreen", False)
+            self.fullscreen = False
+
+            self.root.geometry(geometry)
+
+        except tk.TclError as error:
+            messagebox.showwarning(
+                "Настройки",
+                f"Не удалось изменить размер окна:\n{error}",
+                parent=self.root
+            )
+
+    def toggle_fullscreen(self):
+        """Переключение полноэкранного режима."""
+
+        self.fullscreen = not self.fullscreen
+
+        try:
+            self.root.attributes(
+                "-fullscreen",
+                self.fullscreen
+            )
+
+        except tk.TclError:
+            self.fullscreen = False
+
+    def exit_game(self):
+        """Завершение работы приложения."""
+
+        if messagebox.askyesno(
+                "Выход",
+                "Вы действительно хотите выйти из игры?",
+                parent=self.root
+        ):
+            self.stop_timer()
+            self.root.destroy()
+
+    def handle_exception(self, exception_type, value, traceback):
+        """Обработка непредвиденных ошибок Tkinter."""
+
+        import traceback as traceback_module
+
+        traceback_module.print_exception(
+            exception_type,
+            value,
+            traceback
+        )
+
+        messagebox.showerror(
+            "Ошибка приложения",
+            "Произошла непредвиденная ошибка.\n"
+            "Подробности записаны в консоль.",
+            parent=self.root
+        )
+
+    def run(self):
+        self.root.mainloop()
