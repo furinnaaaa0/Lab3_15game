@@ -256,3 +256,107 @@ class GameWindow:
             column=0,
             pady=(5, 15)
         )
+
+
+    def update_interface(self):
+        """Обновление игрового интерфейса."""
+
+        self.board.render(self.game.board)
+
+        self.moves_label.config(
+            text=str(self.game.moves)
+        )
+
+        self.update_timer_label()
+
+    def handle_tile_click(self, row, col):
+        """Обработка нажатия на плитку мышью."""
+
+        if self.game_finished:
+            return
+
+        try:
+            if self.game.move(row, col):
+                self.after_move()
+
+        except GameError as error:
+            messagebox.showwarning(
+                "Ошибка перемещения",
+                str(error),
+                parent=self.root
+            )
+
+    def handle_key(self, event):
+        """Обработка нажатий стрелок клавиатуры."""
+
+        if self.game_finished:
+            return "break"
+
+        try:
+            if self.game.move_direction(event.keysym):
+                self.after_move()
+
+        except GameError as error:
+            messagebox.showwarning(
+                "Ошибка перемещения",
+                str(error),
+                parent=self.root
+            )
+
+        return "break"
+
+    def after_move(self):
+        """Действия после успешного перемещения."""
+
+        self.update_interface()
+
+        if self.game.is_solved():
+            self.game_finished = True
+            self.stop_timer()
+            self.show_victory()
+
+    def new_game(self):
+        """Запуск новой игры."""
+
+        try:
+            self.stop_timer()
+
+            self.game.new_game()
+
+            self.elapsed = 0
+            self.game_finished = False
+
+            self.update_interface()
+            self.start_timer()
+
+        except GameError as error:
+            messagebox.showerror(
+                "Ошибка игры",
+                str(error),
+                parent=self.root
+            )
+
+    def restart_game(self):
+        """Перезапуск текущей комбинации."""
+
+        if not self.game.initial_board:
+            return
+
+        self.stop_timer()
+
+        self.game.restart_game()
+
+        self.elapsed = 0
+        self.game_finished = False
+
+        self.update_interface()
+        self.start_timer()
+
+    def undo_move(self):
+        """Отмена последнего хода."""
+
+        if self.game_finished:
+            return
+
+        if self.game.undo_move():
+            self.update_interface()
