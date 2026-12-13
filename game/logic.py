@@ -105,3 +105,63 @@ class GameLogic:
             self.board[row2][col2],
             self.board[row1][col1]
         )
+
+    def move(self, row, col):
+        """Перемещение плитки мышью."""
+
+        if not (
+            0 <= row < self.SIZE
+            and 0 <= col < self.SIZE
+        ):
+            raise InvalidMoveError(
+                "Некорректные координаты плитки."
+            )
+
+        if self.board[row][col] == 0:
+            return False
+
+        empty_row, empty_col = self.find_empty()
+
+        distance = (
+            abs(row - empty_row)
+            + abs(col - empty_col)
+        )
+
+        if distance != 1:
+            return False
+
+        self.history.append(self.copy_board())
+
+        self.swap_cells(
+            row,
+            col,
+            empty_row,
+            empty_col
+        )
+
+        self.moves += 1
+
+        return True
+
+    def move_direction(self, direction):
+        """Перемещение плитки клавиатурой."""
+
+        if direction not in self.DIRECTIONS:
+            raise InvalidMoveError(
+                "Неизвестное направление перемещения."
+            )
+
+        empty_row, empty_col = self.find_empty()
+
+        dr, dc = self.DIRECTIONS[direction]
+
+        row = empty_row + dr
+        col = empty_col + dc
+
+        if not (
+            0 <= row < self.SIZE
+            and 0 <= col < self.SIZE
+        ):
+            return False
+
+        return self.move(row, col)
