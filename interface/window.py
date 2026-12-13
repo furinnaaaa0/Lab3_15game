@@ -360,3 +360,63 @@ class GameWindow:
 
         if self.game.undo_move():
             self.update_interface()
+
+    def start_timer(self):
+        """Запуск таймера."""
+
+        if not self.timer_enabled.get():
+            return
+
+        if self.game_finished:
+            return
+
+        if self.timer_job is None:
+            self.timer_job = self.root.after(
+                1000,
+                self.update_timer
+            )
+
+    def stop_timer(self):
+        """Остановка таймера."""
+
+        if self.timer_job is not None:
+            self.root.after_cancel(self.timer_job)
+            self.timer_job = None
+
+    def update_timer(self):
+        """Обновление времени игры."""
+
+        self.timer_job = None
+
+        if self.game_finished or not self.timer_enabled.get():
+            return
+
+        self.elapsed += 1
+
+        self.update_timer_label()
+
+        self.start_timer()
+
+    def update_timer_label(self):
+        """Отображение времени в формате ММ:СС."""
+
+        if not self.timer_enabled.get():
+            self.time_label.config(text="--:--")
+            return
+
+        minutes = self.elapsed // 60
+        seconds = self.elapsed % 60
+
+        self.time_label.config(
+            text=f"{minutes:02d}:{seconds:02d}"
+        )
+
+    def toggle_timer(self):
+        """Включение или отключение таймера."""
+
+        self.stop_timer()
+
+        self.update_timer_label()
+
+        if self.timer_enabled.get():
+            self.start_timer()
